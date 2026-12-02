@@ -1591,6 +1591,7 @@ button:focus-visible {
   z-index: 6;
   top: 16px;
   left: 50%;
+  width: max-content;
   max-width: calc(100% - 32px);
   display: flex;
   align-items: center;
@@ -1603,12 +1604,11 @@ button:focus-visible {
   box-shadow: 0 4px 14px rgba(92, 54, 0, .09);
   font-size: 11px;
   font-weight: 620;
-  white-space: nowrap;
   transform: translateX(-50%);
   backdrop-filter: blur(14px);
 }
 
-.preview-overflow-warning span {
+.preview-overflow-warning .preview-overflow-icon {
   width: 17px;
   height: 17px;
   display: grid;
@@ -1620,6 +1620,20 @@ button:focus-visible {
   font-size: 11px;
   font-weight: 800;
 }
+
+.preview-overflow-warning small { display: block; margin-top: 3px; font-size: inherit; font-weight: 450; }
+.preview-overflow-warning button {
+  flex: none;
+  border: 1px solid #dcab64;
+  border-radius: 999px;
+  min-height: 28px;
+  padding: 5px 9px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.preview-fit-success { border-color: #bddbcc; background: #f0faf5; color: #176141; }
 
 .export-area {
   display: flex;

@@ -69,9 +69,9 @@ export function usePersistedEditorState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(history.present))
   }, [history.present])
 
-  const update = useCallback((patch: Partial<EditorState>) => {
+  const update = useCallback((patch: Partial<EditorState>, options?: { separate?: boolean }) => {
     const keys = Object.keys(patch)
-    const key = keys.length === 1 ? keys[0] : ''
+    const key = keys.length === 1 && !options?.separate ? keys[0] : ''
     const at = Date.now()
     const lastUpdate = lastUpdateRef.current
     const coalesce = Boolean(key && lastUpdate?.key === key && at - lastUpdate.at < 750)

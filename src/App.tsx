@@ -155,6 +155,7 @@ export default function App() {
           onRemoveRecord={remove}
         />
         <PreviewCanvas ref={previewRef} state={state} backgroundImage={backgroundImage} onMoveText={moveText}
+          onFitText={(patch) => update(patch, { separate: true })}
           actions={<>
             <button type="button" onClick={() => setCoverTool('feed')}>缩略预览</button>
             <button type="button" onClick={() => setCoverTool('batch')}>批量出图</button>

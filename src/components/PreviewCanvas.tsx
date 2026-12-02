@@ -8,7 +8,8 @@ import {
   type ReactNode,
 } from 'react'
 import { getCanvasSize } from '../canvas/getCanvasSize'
-import { getOverflowLabels } from '../canvas/getOverflowLabels'
+import { fitCanvasText } from '../canvas/fitCanvasText'
+import { getOverflowLabels, getTextBounds } from '../canvas/getOverflowLabels'
 import { FONT_BY_ID } from '../data/presets'
 import { splitComparison, TEXT_LAYOUT_BY_ID } from '../data/textLayoutPresets'
 import { useCanvasDrag, type DragTarget } from '../hooks/useCanvasDrag'
@@ -20,6 +21,7 @@ type PreviewCanvasProps = {
   compact?: boolean
   actions?: ReactNode
   onMoveText?: (target: DragTarget, position: TextBlockPosition) => void
+  onFitText?: (patch: Partial<EditorState>) => void
 }
 
 function getSignaturePositionStyle(position: SignaturePosition): CSSProperties {
@@ -38,13 +40,14 @@ function getSignaturePositionStyle(position: SignaturePosition): CSSProperties {
 }
 
 export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(function PreviewCanvas(
-  { state, backgroundImage, compact = false, actions, onMoveText },
+  { state, backgroundImage, compact = false, actions, onMoveText, onFitText },
   forwardedRef,
 ) {
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0.4)
   const [overflowLabels, setOverflowLabels] = useState<string[]>([])
+  const [fitFeedback, setFitFeedback] = useState<'adjusted' | 'no-fit' | null>(null)
   const size = getCanvasSize(state)
   const titleFont = FONT_BY_ID.get(state.titleStyle.fontId)!
   const bodyFont = FONT_BY_ID.get(state.bodyStyle.fontId)!
@@ -87,7 +90,7 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
           canvas.getBoundingClientRect(),
           elements.map((element) => ({
             label: element.dataset.overflowLabel ?? '文字',
-            rect: element.getBoundingClientRect(),
+            rect: getTextBounds(element),
           })),
         ),
       )
@@ -102,14 +105,37 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
     }
   }, [compact, scale, state])
 
+  useEffect(() => {
+    if (!fitFeedback) return
+    const timeout = window.setTimeout(() => setFitFeedback(null), 4000)
+    return () => window.clearTimeout(timeout)
+  }, [fitFeedback])
+
+  const handleFit = () => {
+    if (!canvasRef.current || !onFitText) return
+    const patch = fitCanvasText(canvasRef.current, state)
+    if (!Object.keys(patch).length) {
+      setFitFeedback('no-fit')
+      return
+    }
+    onFitText(patch)
+    setFitFeedback('adjusted')
+  }
+
   return (
     <section className={compact ? 'preview-stage preview-stage--compact' : 'preview-stage'} aria-label={compact ? '封面缩略预览' : '排版预览'} ref={stageRef}>
       {!compact && photo && !backgroundImage ? <div className="preview-template-hint">上传背景图，即可套用当前构图</div> : null}
       {overflowLabels.length ? (
-        <div className="preview-overflow-warning" role="status">
-          <span aria-hidden="true">!</span>
-          文字超出画布：{overflowLabels.join('、')}
+        <div className="preview-overflow-warning">
+          <span className="preview-overflow-icon" aria-hidden="true">!</span>
+          <div role="status">
+            文字超出画布：{overflowLabels.join('、')}
+            {fitFeedback === 'no-fit' ? <small>请缩短这些文字，或增大画布。</small> : null}
+          </div>
+          {onFitText ? <button type="button" onClick={handleFit} disabled={Boolean(drag)}>一键适配</button> : null}
         </div>
+      ) : fitFeedback === 'adjusted' ? (
+        <div className="preview-overflow-warning preview-fit-success" role="status">已适配文字，可撤销</div>
       ) : null}
       <div
         className="preview-sizer"
@@ -161,6 +187,7 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
               <h2
                 data-testid="preview-title"
                 data-overflow-label="标题"
+                data-fit-key="title"
                 {...dragProps({ type: 'title' }, state.titlePosition)}
                 style={{
                   left: `${titlePosition.x}%`,
@@ -179,6 +206,7 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
               <p
                 data-testid="preview-body"
                 data-overflow-label="正文"
+                data-fit-key="body"
                 className={columns ? 'text-card-comparison' : undefined}
                 {...dragProps({ type: 'body' }, state.bodyPosition)}
                 style={{
@@ -200,6 +228,7 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
               className="preview-signature"
               data-testid="preview-signature"
               data-overflow-label="署名"
+              data-fit-key="signature"
               {...dragProps({ type: 'signature' }, state.signatureOffset)}
               style={{
                 ...getSignaturePositionStyle(state.signaturePosition),
@@ -213,7 +242,7 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
               {state.signature}
             </div>
           ) : null}
-          {state.customTextBlocks.map((block) => {
+          {state.customTextBlocks.map((block, index) => {
             const font = FONT_BY_ID.get(block.fontId)!
             const position = drag?.target.type === 'custom' && drag.target.id === block.id ? drag.position : block.position
             return block.text ? (
@@ -221,7 +250,8 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
                 key={block.id}
                 className="preview-custom-text"
                 data-testid={`preview-custom-text-${block.id}`}
-                data-overflow-label="自定义文字"
+                data-overflow-label={`自定义文字 ${index + 1}`}
+                data-fit-key={`custom:${block.id}`}
                 {...dragProps({ type: 'custom', id: block.id }, block.position)}
                 style={{
                   left: `${position.x}%`,
