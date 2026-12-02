@@ -45,3 +45,13 @@ it('finds the largest fitting size and skips text too long even at the minimum',
   expect(patch.titleStyle?.fontSize).toBe(48)
   expect(patch.bodyStyle).toBeUndefined()
 })
+
+it('reserves room for the body while fitting an oversized title', () => {
+  const { canvas, addText } = createCanvas()
+  addText('title', 50, 30, 200, 2)
+  addText('body', 50, 80, 20)
+  const state = { ...DEFAULT_EDITOR_STATE, titlePosition: { x: 50, y: 30 }, bodyPosition: { x: 50, y: 80 }, titleStyle: { ...DEFAULT_EDITOR_STATE.titleStyle, fontSize: 200 } }
+  const patch = fitCanvasText(canvas, state)
+  expect(patch.titleStyle?.fontSize).toBe(33)
+  expect(patch.bodyPosition).toBeUndefined()
+})

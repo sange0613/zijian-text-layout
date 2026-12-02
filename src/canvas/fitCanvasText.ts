@@ -93,10 +93,10 @@ function spaceBesideText(canvas: RectBounds, box: RectBounds, neighbor: RectBoun
     box.left >= neighbor.right || box.right <= neighbor.left) return
   const safe = insetBounds(canvas)
   const gap = Math.min(canvas.width, canvas.height) * 0.02
-  if (above) safe.bottom = Math.min(safe.bottom, neighbor.top - gap)
-  else safe.top = Math.max(safe.top, neighbor.bottom + gap)
-  safe.height = safe.bottom - safe.top
-  if (safe.height > canvas.height * 0.12) return safe
+  const top = above ? safe.top : Math.max(safe.top, neighbor.bottom + gap)
+  const bottom = above ? Math.min(safe.bottom, neighbor.top - gap) : safe.bottom
+  const height = bottom - top
+  if (height > canvas.height * 0.12) return { ...safe, top, bottom, height }
 }
 
 export function fitCanvasText(canvas: HTMLElement, state: EditorState): Partial<EditorState> {
