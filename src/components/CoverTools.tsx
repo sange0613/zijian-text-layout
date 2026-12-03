@@ -45,7 +45,7 @@ export function CoverTools({ mode, state, backgroundImage, onClose }: CoverTools
     for (const file of files) {
       try {
         const image = await prepareBackgroundImage(file)
-        next.push(backgroundImage ? { ...backgroundImage, url: image.url, name: image.name } : image)
+        next.push(backgroundImage ? { ...backgroundImage, url: image.url, name: image.name, aspectRatio: image.aspectRatio } : image)
       } catch {
         failed.push(file.name)
       }

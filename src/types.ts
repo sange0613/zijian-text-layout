@@ -84,6 +84,8 @@ export type BackgroundImageValue = {
   positionY: number
   opacity: number
   blur: number
+  zoom?: number
+  aspectRatio?: number
 }
 
 export type TextLayoutPreset = {

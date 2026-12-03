@@ -1187,6 +1187,10 @@ button:focus-visible {
   margin: 7px 0 2px;
 }
 
+.background-zoom-control { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.background-zoom-control button { color: var(--muted); font: inherit; font-size: 10px; background: transparent; border: 1px solid var(--control-border); border-radius: 7px; padding: 4px 7px; cursor: pointer; }
+.background-zoom-control button:disabled { opacity: .5; cursor: default; }
+
 .background-appearance-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

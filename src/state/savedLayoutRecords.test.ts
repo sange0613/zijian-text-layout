@@ -24,7 +24,7 @@ it('rejects malformed files and corrupt states without replacing existing record
 })
 
 it('restores embedded photos and their crop, while rejecting nonportable image URLs', () => {
-  const photo = { url: 'data:image/jpeg;base64,aGVsbG8=', name: '封面.jpg', positionX: 18, positionY: 72, opacity: 70, blur: 4 }
+  const photo = { url: 'data:image/jpeg;base64,aGVsbG8=', name: '封面.jpg', positionX: 18, positionY: 72, opacity: 70, blur: 4, zoom: 78, aspectRatio: 1.5 }
   const record = createSavedLayoutRecord({ ...DEFAULT_EDITOR_STATE, signatureOffset: { x: 23, y: 84 } }, '带图模板', photo)
   const [restored] = importSavedLayoutRecords(JSON.stringify([record]), []).records
   expect(restored).toEqual(record)

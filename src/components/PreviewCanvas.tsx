@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { getCanvasSize } from '../canvas/getCanvasSize'
+import { DEFAULT_BACKGROUND_ZOOM, getZoomedImageStyle } from '../background/backgroundGeometry'
 import { fitCanvasText } from '../canvas/fitCanvasText'
 import { getOverflowLabels, getTextBounds } from '../canvas/getOverflowLabels'
 import { FONT_BY_ID } from '../data/presets'
@@ -48,12 +49,19 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
   const [scale, setScale] = useState(0.4)
   const [overflowLabels, setOverflowLabels] = useState<string[]>([])
   const [fitFeedback, setFitFeedback] = useState<'adjusted' | 'no-fit' | null>(null)
+  const [loadedImage, setLoadedImage] = useState<{ url: string; aspectRatio: number } | null>(null)
   const size = getCanvasSize(state)
   const titleFont = FONT_BY_ID.get(state.titleStyle.fontId)!
   const bodyFont = FONT_BY_ID.get(state.bodyStyle.fontId)!
   const signatureFont = FONT_BY_ID.get(state.signatureFontId)!
   const preset = TEXT_LAYOUT_BY_ID.get(state.textLayoutId)
   const photo = preset?.photo
+  const zoom = backgroundImage?.zoom ?? DEFAULT_BACKGROUND_ZOOM
+  const ratio = backgroundImage?.aspectRatio ?? (loadedImage?.url === backgroundImage?.url ? loadedImage?.aspectRatio : undefined)
+  const zoomedImageStyle = backgroundImage && ratio && zoom !== DEFAULT_BACKGROUND_ZOOM ? getZoomedImageStyle(
+    { width: size.width * (photo?.frame.width ?? 100) / 100, height: size.height * (photo?.frame.height ?? 100) / 100 },
+    ratio, zoom, backgroundImage.positionX, backgroundImage.positionY, backgroundImage.blur,
+  ) : null
   const usesTextControls = photo || preset?.textCard
   const columns = preset?.textCard?.comparison ? splitComparison(state.body) : null
   const { drag, props: dragProps } = useCanvasDrag(onMoveText)
@@ -165,11 +173,18 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
               className="preview-background-image"
               data-testid="preview-background-image"
               src={backgroundImage.url}
+              onLoad={(event) => {
+                const { naturalWidth, naturalHeight } = event.currentTarget
+                if (!backgroundImage.aspectRatio && naturalWidth && naturalHeight) {
+                  setLoadedImage({ url: backgroundImage.url, aspectRatio: naturalWidth / naturalHeight })
+                }
+              }}
               style={{
                 objectPosition: `${backgroundImage.positionX}% ${backgroundImage.positionY}%`,
                 opacity: backgroundImage.opacity / 100,
                 filter: `blur(${backgroundImage.blur}px)`,
                 transform: `scale(${1 + backgroundImage.blur / 300})`,
+                ...(zoomedImageStyle ? { ...zoomedImageStyle, right: 'auto', bottom: 'auto', objectFit: 'fill' } : {}),
               }}
               alt=""
               aria-hidden="true"

@@ -1,4 +1,5 @@
 import type { BackgroundImageValue } from '../types'
+import { MAX_BACKGROUND_ZOOM, MIN_BACKGROUND_ZOOM } from './backgroundGeometry'
 
 export const MAX_TEMPLATE_PHOTO_LENGTH = 96_000
 export const MAX_LIBRARY_PHOTO_LENGTH = 280_000
@@ -14,7 +15,10 @@ export function readTemplatePhoto(value: unknown): BackgroundImageValue | undefi
   if (!within(photo.positionX, 100) || !within(photo.positionY, 100) ||
       !within(photo.opacity, 100) || !within(photo.blur, 40)) return
   return { url: photo.url, name: photo.name.slice(0, 160), positionX: photo.positionX,
-    positionY: photo.positionY, opacity: photo.opacity, blur: photo.blur }
+    positionY: photo.positionY, opacity: photo.opacity, blur: photo.blur,
+    ...(within(photo.zoom, MAX_BACKGROUND_ZOOM) && photo.zoom >= MIN_BACKGROUND_ZOOM ? { zoom: photo.zoom } : {}),
+    ...(within(photo.aspectRatio, 1_000_000) && photo.aspectRatio > 0 ? { aspectRatio: photo.aspectRatio } : {}),
+  }
 }
 
 export async function saveTemplatePhoto(photo: BackgroundImageValue) {
@@ -32,7 +36,7 @@ export async function saveTemplatePhoto(photo: BackgroundImageValue) {
     context.fillRect(0, 0, canvas.width, canvas.height)
     context.drawImage(image, 0, 0, canvas.width, canvas.height)
     for (const quality of [0.82, 0.65, 0.48]) {
-      const result = readTemplatePhoto({ ...photo, url: canvas.toDataURL('image/jpeg', quality) })
+      const result = readTemplatePhoto({ ...photo, aspectRatio: canvas.width / canvas.height, url: canvas.toDataURL('image/jpeg', quality) })
       if (result) return result
     }
   }

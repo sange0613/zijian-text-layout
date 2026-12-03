@@ -5,18 +5,22 @@ export const MAX_BACKGROUND_IMAGE_BYTES = 20 * 1024 * 1024
 type BackgroundImageDependencies = {
   createObjectURL: (file: File) => string
   revokeObjectURL: (url: string) => void
-  decode: (url: string) => Promise<void>
+  decode: (url: string) => Promise<number | void>
 }
 
-function decodeImage(url: string) {
+async function decodeImage(url: string) {
   const image = new Image()
-  image.src = url
-  if (typeof image.decode === 'function') return image.decode()
-
-  return new Promise<void>((resolve, reject) => {
-    image.onload = () => resolve()
-    image.onerror = () => reject(new Error('decode failed'))
-  })
+  if (typeof image.decode === 'function') {
+    image.src = url
+    await image.decode()
+  } else {
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve()
+      image.onerror = () => reject(new Error('decode failed'))
+      image.src = url
+    })
+  }
+  return image.naturalHeight ? image.naturalWidth / image.naturalHeight : undefined
 }
 
 const BROWSER_DEPENDENCIES: BackgroundImageDependencies = {
@@ -38,7 +42,7 @@ export async function prepareBackgroundImage(
 
   const url = dependencies.createObjectURL(file)
   try {
-    await dependencies.decode(url)
+    const aspectRatio = await dependencies.decode(url)
     return {
       url,
       name: file.name,
@@ -46,6 +50,7 @@ export async function prepareBackgroundImage(
       positionY: 50,
       opacity: 100,
       blur: 0,
+      ...(aspectRatio ? { aspectRatio } : {}),
     }
   } catch {
     dependencies.revokeObjectURL(url)

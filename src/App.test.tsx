@@ -27,6 +27,7 @@ vi.mock('./background/prepareBackgroundImage', () => ({
     positionY: 50,
     opacity: 100,
     blur: 0,
+    aspectRatio: 1,
   })),
 }))
 
@@ -210,6 +211,23 @@ it('applies a photo composition, keeps the uploaded image and allows independent
   expect(screen.getByTestId('preview-image-frame')).toHaveStyle({ left: '0%', width: '100%' })
   expect(screen.getByLabelText('标题字体')).toHaveValue('smiley')
   expect(screen.getByLabelText('正文字体')).toHaveValue('smiley')
+})
+
+it('zooms an uploaded background in and out without changing canvas size and can reset to cover', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.upload(screen.getByLabelText('上传背景图'), new File(['image'], 'photo.jpg', { type: 'image/jpeg' }))
+  const slider = screen.getByRole('slider', { name: '背景图缩放' })
+  const image = screen.getByTestId('preview-background-image')
+  expect(slider).toHaveValue('100')
+  fireEvent.change(slider, { target: { value: '50' } })
+  expect(image).toHaveStyle({ height: '50%', top: '25%', objectFit: 'fill' })
+  fireEvent.change(slider, { target: { value: '200' } })
+  expect(image).toHaveStyle({ height: '200%', top: '-50%' })
+  expect(screen.getByTestId('preview-canvas')).toHaveAttribute('data-size', '1242x1656')
+  await user.click(screen.getByRole('button', { name: '重置背景图缩放' }))
+  expect(slider).toHaveValue('100')
+  expect(image.style.height).toBe('')
 })
 
 it('moves the title and body independently with position sliders', () => {

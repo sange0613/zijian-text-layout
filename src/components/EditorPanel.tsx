@@ -197,6 +197,8 @@ export function EditorPanel({
               <BackgroundPositionControls
                 positionX={backgroundImage.positionX}
                 positionY={backgroundImage.positionY}
+                zoom={backgroundImage.zoom}
+                onZoomChange={(zoom) => onBackgroundImageChange({ ...backgroundImage, zoom })}
                 onChange={(positionX, positionY) =>
                   onBackgroundImageChange({
                     ...backgroundImage,
