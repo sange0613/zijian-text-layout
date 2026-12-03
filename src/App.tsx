@@ -3,7 +3,6 @@ import { EditorPanel } from './components/EditorPanel'
 import { ExportButton } from './components/ExportButton'
 import { PreviewCanvas } from './components/PreviewCanvas'
 import { CoverTools } from './components/CoverTools'
-import { HomeCarousel } from './components/HomeCarousel'
 import { readTemplatePhoto, saveTemplatePhoto } from './background/saveTemplatePhoto'
 import type { DragTarget } from './hooks/useCanvasDrag'
 import { getCanvasSize } from './canvas/getCanvasSize'
@@ -19,7 +18,7 @@ import {
 } from './state/customTextBlocks'
 import type { CustomTextBlock, TextBlockPosition } from './types'
 
-export default function App({ showHomeCarousel = false }: { showHomeCarousel?: boolean }) {
+export default function App() {
   const { state, update, undo, redo, canUndo, canRedo } = usePersistedEditorState()
   const { backgroundImage, setBackgroundImage } = useSessionBackgroundImage()
   const { records, save, rename, remove, toggleFavorite, importRecords } = useSavedLayoutRecords()
@@ -127,8 +126,7 @@ export default function App({ showHomeCarousel = false }: { showHomeCarousel?: b
           <ExportButton isEmpty={isEmpty} onExport={handleExport} />
         </div>
       </header>
-      {showHomeCarousel ? <HomeCarousel /> : null}
-      <main id="layout-editor" className="workspace">
+      <main className="workspace">
         <EditorPanel
           state={state}
           backgroundImage={backgroundImage}
