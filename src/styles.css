@@ -70,6 +70,16 @@ button { color: inherit; }
 
 .topbar h1 span { color: #777; font-weight: 500; }
 
+.home-carousel { margin: 16px auto; width: min(680px, calc(100% - 32px)); display: grid; grid-template-columns: 1fr minmax(0, 1fr); align-items: center; gap: clamp(12px, 4vw, 36px); background: #fff; border: 1px solid #e7e7e9; border-radius: 18px; padding: clamp(12px, 3vw, 24px); }
+.home-carousel h2 { margin: 0 0 8px; font-size: clamp(16px, 3vw, 26px); }
+.home-carousel p { font-size: 13px; color: #626262; line-height: 1.6; }
+.home-carousel a { font-size: 13px; color: #295499; }
+.home-carousel-images { min-width: 0; }
+.home-carousel-images img { width: 100%; height: auto; border-radius: 9px; vertical-align: middle; }
+.home-carousel-controls { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.home-carousel-controls button { border: 1px solid #ddd; border-radius: 7px; background: #fff; color: #292929; padding: 4px 7px; font: inherit; font-size: 12px; cursor: pointer; }
+.home-carousel-controls button[aria-pressed='true'] { background: #272727; color: #fff; border-color: #272727; }
+
 .topbar-actions {
   display: flex;
   align-items: center;

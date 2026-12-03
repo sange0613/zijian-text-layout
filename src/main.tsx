@@ -6,6 +6,6 @@ import './styles.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <App showHomeCarousel={import.meta.env.MODE !== 'desktop' && !/\/records(?:\/|$)/.test(window.location.pathname)} />
   </StrictMode>,
 )
