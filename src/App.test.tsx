@@ -63,6 +63,15 @@ it('places title and body adjustments beside their matching text inputs', () => 
   expect(bodySettings).toContainElement(screen.getByLabelText('正文上下位置'))
 })
 
+it('opens the matching text settings from a focused canvas block', () => {
+  render(<App />)
+  fireEvent.keyDown(screen.getByTestId('preview-body'), { key: 'Enter' })
+  expect(screen.getByRole('region', { name: '正文' })).toHaveFocus()
+  fireEvent.keyDown(screen.getByTestId('preview-title'), { key: ' ' })
+  expect(screen.getByRole('region', { name: '标题' })).toHaveFocus()
+  expect(screen.getByRole('button', { name: '撤销' })).toBeDisabled()
+})
+
 it('groups canvas background controls with global layout settings', () => {
   render(<App />)
 

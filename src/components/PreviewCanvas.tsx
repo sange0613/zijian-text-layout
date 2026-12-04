@@ -22,6 +22,7 @@ type PreviewCanvasProps = {
   compact?: boolean
   actions?: ReactNode
   onMoveText?: (target: DragTarget, position: TextBlockPosition) => void
+  onSelectText?: (target: DragTarget) => void
   onFitText?: (patch: Partial<EditorState>) => void
 }
 
@@ -41,7 +42,7 @@ function getSignaturePositionStyle(position: SignaturePosition): CSSProperties {
 }
 
 export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(function PreviewCanvas(
-  { state, backgroundImage, compact = false, actions, onMoveText, onFitText },
+  { state, backgroundImage, compact = false, actions, onMoveText, onSelectText, onFitText },
   forwardedRef,
 ) {
   const stageRef = useRef<HTMLDivElement>(null)
@@ -64,7 +65,7 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
   ) : null
   const usesTextControls = photo || preset?.textCard
   const columns = preset?.textCard?.comparison ? splitComparison(state.body) : null
-  const { drag, props: dragProps } = useCanvasDrag(onMoveText)
+  const { drag, props: dragProps } = useCanvasDrag(onMoveText, onSelectText)
   const displayScale = compact ? Math.min(140 / size.width, 195 / size.height) : scale
   const titlePosition = drag?.target.type === 'title' ? drag.position : state.titlePosition
   const bodyPosition = drag?.target.type === 'body' ? drag.position : state.bodyPosition

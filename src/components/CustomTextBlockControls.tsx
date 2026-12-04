@@ -50,7 +50,7 @@ export function CustomTextBlockControls({
   const selected = blocks.find((block) => block.id === selectedId) ?? blocks[0] ?? null
 
   return (
-    <fieldset className="settings-section custom-text-controls">
+    <fieldset className="settings-section custom-text-controls" id="text-settings-custom" tabIndex={-1}>
       <legend>自定义文字</legend>
       <div className="custom-text-toolbar">
         <span>{blocks.length ? `已添加 ${blocks.length} 个` : '可添加多个文字块'}</span>

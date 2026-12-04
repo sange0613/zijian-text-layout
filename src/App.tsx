@@ -94,6 +94,13 @@ export default function App() {
     }
   }
 
+  const selectText = (target: DragTarget) => {
+    if (target.type === 'custom') setSelectedCustomTextId(target.id)
+    const settings = document.getElementById(`text-settings-${target.type}`)
+    settings?.focus({ preventScroll: true })
+    settings?.scrollIntoView?.({ block: 'start', inline: 'nearest' })
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -155,6 +162,7 @@ export default function App() {
           onRemoveRecord={remove}
         />
         <PreviewCanvas ref={previewRef} state={state} backgroundImage={backgroundImage} onMoveText={moveText}
+          onSelectText={selectText}
           onFitText={(patch) => update(patch, { separate: true })}
           actions={<>
             <button type="button" onClick={() => setCoverTool('feed')}>缩略预览</button>

@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { TextBlockPosition } from '../types'
 
 export type DragTarget = { type: 'title' | 'body' | 'signature' } | { type: 'custom'; id: string }
@@ -14,7 +14,7 @@ type DragSession = {
 const clampPercent = (value: number) => Math.max(0, Math.min(100, Math.round(value)))
 const snapCenter = (value: number) => Math.abs(value - 50) <= 1.5 ? 50 : clampPercent(value)
 
-export function useCanvasDrag(onCommit?: (target: DragTarget, position: TextBlockPosition) => void) {
+export function useCanvasDrag(onCommit?: (target: DragTarget, position: TextBlockPosition) => void, onSelect?: (target: DragTarget) => void) {
   const session = useRef<DragSession | null>(null)
   const [drag, setDrag] = useState<{ target: DragTarget; position: TextBlockPosition } | null>(null)
 
@@ -24,6 +24,7 @@ export function useCanvasDrag(onCommit?: (target: DragTarget, position: TextBloc
     session.current = null
     setDrag(null)
     if (commit && active.position) onCommit?.(active.target, active.position)
+    else if (commit && Math.hypot(event.clientX - active.start.x, event.clientY - active.start.y) < (event.pointerType === 'touch' ? 6 : 3)) onSelect?.(active.target)
   }
 
   return {
@@ -32,6 +33,15 @@ export function useCanvasDrag(onCommit?: (target: DragTarget, position: TextBloc
       if (!onCommit) return {}
       return {
         'data-draggable-text': true,
+        tabIndex: onSelect ? 0 : undefined,
+        title: onSelect ? '轻点定位设置，拖动调整位置' : undefined,
+        'aria-keyshortcuts': onSelect ? 'Enter Space' : undefined,
+        onKeyDown(event: KeyboardEvent<HTMLElement>) {
+          if (onSelect && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault()
+            onSelect(target)
+          }
+        },
         onPointerDown(event: PointerEvent<HTMLElement>) {
           const box = event.currentTarget.closest('[data-export-canvas]')?.getBoundingClientRect()
           if (session.current || event.button !== 0 || !box?.width || !box.height) return

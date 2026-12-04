@@ -69,6 +69,7 @@ export function EditorPanel({
           <p>输入文字后，直接调整对应样式</p>
         </div>
         <section
+          id="text-settings-title" tabIndex={-1}
           className="settings-section text-edit-section text-edit-section--title"
           aria-labelledby="title-editor-heading"
         >
@@ -95,6 +96,7 @@ export function EditorPanel({
           />
         </section>
         <section
+          id="text-settings-body" tabIndex={-1}
           className="settings-section text-edit-section text-edit-section--body"
           aria-labelledby="body-editor-heading"
         >
@@ -121,7 +123,7 @@ export function EditorPanel({
             onPositionChange={(bodyPosition) => onChange({ bodyPosition })}
           />
         </section>
-        <fieldset className="settings-section signature-section">
+        <fieldset className="settings-section signature-section" id="text-settings-signature" tabIndex={-1}>
           <legend>署名</legend>
           <div className="signature-row">
             <label className="field-control signature-field">
