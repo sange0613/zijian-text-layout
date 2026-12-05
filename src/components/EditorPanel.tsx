@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { FontPicker } from './FontPicker'
-import { createTextLayoutPatch } from '../data/textLayoutPresets'
+import { createTextLayoutPatch, TEXT_LAYOUT_BY_ID } from '../data/textLayoutPresets'
+import { getCanvasSize } from '../canvas/getCanvasSize'
 import type { BackgroundImageValue, EditorState, SavedLayoutRecord } from '../types'
 import { BackgroundImageField } from './BackgroundImageField'
 import { BackgroundAppearanceControls } from './BackgroundAppearanceControls'
@@ -82,6 +83,10 @@ export function EditorPanel({
   onApplyRecord,
   onRemoveRecord,
 }: EditorPanelProps) {
+  const [canvasSection, setCanvasSection] = useState<'size' | 'layout' | 'background' | null>(null)
+  const size = getCanvasSize(state)
+  const openCanvasSection = (section: Exclude<typeof canvasSection, null>) =>
+    setCanvasSection((current) => current === section ? null : section)
   return (
     <>
       <aside className="editor-panel editor-panel--content" aria-label="文字与样式">
@@ -197,12 +202,27 @@ export function EditorPanel({
       <aside className="editor-panel editor-panel--style" aria-label="排版与画布" id="canvas-settings">
         <div className="panel-intro">
           <h2>排版与画布</h2>
-          <p>调整整张图片的布局、尺寸和背景</p>
+        </div>
+        <div className="settings-section canvas-setting-row">
+          <TextAccordion label="尺寸" preview={`${size.label} · ${size.detail}`} open={canvasSection === 'size'} onOpen={() => openCanvasSection('size')}>
+            <SizePresets
+              value={state.sizeId}
+              customWidth={state.customWidth}
+              customHeight={state.customHeight}
+              onChange={(sizeId) => onChange({ sizeId })}
+              onCustomSizeChange={(customWidth, customHeight) =>
+                onChange({ sizeId: 'custom', customWidth, customHeight })
+              }
+            />
+          </TextAccordion>
+        </div>
+        <div className="settings-section canvas-setting-row">
+          <TextAccordion label="模板" preview={TEXT_LAYOUT_BY_ID.get(state.textLayoutId)?.label ?? '自定义排版'} open={canvasSection === 'layout'} onOpen={() => openCanvasSection('layout')}>
+            <TextLayoutPresets value={state.textLayoutId} onChange={(textLayoutId) => onChange(createTextLayoutPatch(textLayoutId, state))} />
+          </TextAccordion>
         </div>
         <section className="settings-section background-section" aria-label="画布背景">
-          <div className="settings-heading">
-            <span>画布背景</span>
-          </div>
+          <TextAccordion label="背景" preview={backgroundImage?.name ?? `纯色 · ${state.backgroundColor}`} open={canvasSection === 'background'} onOpen={() => openCanvasSection('background')}>
           <BackgroundImageField
             value={backgroundImage}
             onChange={onBackgroundImageChange}
@@ -239,20 +259,8 @@ export function EditorPanel({
             value={state.backgroundColor}
             onChange={(backgroundColor) => onChange({ backgroundColor })}
           />
+          </TextAccordion>
         </section>
-        <SizePresets
-          value={state.sizeId}
-          customWidth={state.customWidth}
-          customHeight={state.customHeight}
-          onChange={(sizeId) => onChange({ sizeId })}
-          onCustomSizeChange={(customWidth, customHeight) =>
-            onChange({ sizeId: 'custom', customWidth, customHeight })
-          }
-        />
-        <TextLayoutPresets
-          value={state.textLayoutId}
-          onChange={(textLayoutId) => onChange(createTextLayoutPatch(textLayoutId, state))}
-        />
         <SavedLayoutRecords
           records={savedRecords}
           recordName={recordName}

@@ -107,6 +107,23 @@ it('groups canvas background controls with global layout settings', () => {
   expect(stylePanel).toContainElement(background)
 })
 
+it('keeps canvas controls collapsed until needed and shows the selected size', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const size = screen.getByLabelText('编辑尺寸')
+  const template = screen.getByLabelText('编辑模板')
+  const background = screen.getByLabelText('编辑背景')
+  expect(size).toHaveTextContent('小红书 3:4')
+  expect(background).toHaveTextContent('纯色')
+  expect(size.closest('details')).not.toHaveAttribute('open')
+  await user.click(size)
+  await user.click(screen.getByRole('button', { name: /方图 1:1/ }))
+  await user.click(template)
+  expect(template.closest('details')).toHaveAttribute('open')
+  expect(size.closest('details')).not.toHaveAttribute('open')
+  expect(size).toHaveTextContent('方图 1:1')
+})
+
 it('updates the preview text and size immediately', async () => {
   const user = userEvent.setup()
   render(<App />)
@@ -141,7 +158,7 @@ it('applies a custom canvas size and can switch back to a preset', async () => {
   await user.click(screen.getByRole('button', { name: '应用自定义尺寸' }))
 
   expect(screen.getByTestId('preview-canvas')).toHaveAttribute('data-size', '1600x900')
-  expect(screen.getByText('自定义 · 1600 × 900')).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: '排版预览' })).toHaveTextContent('自定义 · 1600 × 900')
 
   await user.click(screen.getByRole('button', { name: /方图 1:1/ }))
   expect(screen.getByTestId('preview-canvas')).toHaveAttribute('data-size', '1080x1080')
@@ -211,6 +228,7 @@ it('adds six text-only presets and lays out a comparison without replacing the d
   const body = '方案 A\n二十分钟\n\n方案 B\n十分钟'
   fireEvent.change(screen.getByLabelText('标题内容'), { target: { value: '怎么选？' } })
   fireEvent.change(screen.getByLabelText('正文内容'), { target: { value: body } })
+  await user.click(screen.getByLabelText('编辑模板'))
   await user.click(screen.getByRole('button', { name: '纯文字排版' }))
   for (const label of ['数字清单', '问答封面', '步骤教程', '双栏对比', '避坑提醒', '三行大字报']) {
     expect(screen.getByRole('button', { name: new RegExp(label) })).toBeVisible()

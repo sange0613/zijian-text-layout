@@ -78,6 +78,7 @@ button { color: inherit; }
 .text-accordion > summary strong { flex: none; font-size: 13px; }
 .text-accordion > summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); }
 .text-accordion-content { padding-top: 8px; }
+.canvas-setting-row .settings-section { padding-block: 4px; border: 0; }
 .font-samples, .advanced-text-settings { margin-top: 6px; }
 .font-samples summary, .advanced-text-settings summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 5px 0; }
 .font-sample-list { max-height: 230px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--control-border); border-radius: 8px; padding: 5px; }
