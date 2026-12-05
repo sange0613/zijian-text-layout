@@ -71,6 +71,13 @@ button { color: inherit; }
 .topbar h1 span { color: #777; font-weight: 500; }
 
 .font-picker { min-width: 0; }
+.text-accordion > summary { display: flex; align-items: center; gap: 9px; min-height: 30px; cursor: pointer; list-style: none; }
+.text-accordion > summary::-webkit-details-marker { display: none; }
+.text-accordion > summary::after { content: '›'; margin-left: auto; font-size: 17px; line-height: 1; color: var(--muted); }
+.text-accordion[open] > summary::after { transform: rotate(90deg); }
+.text-accordion > summary strong { flex: none; font-size: 13px; }
+.text-accordion > summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); }
+.text-accordion-content { padding-top: 8px; }
 .font-samples, .advanced-text-settings { margin-top: 6px; }
 .font-samples summary, .advanced-text-settings summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 5px 0; }
 .font-sample-list { max-height: 230px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--control-border); border-radius: 8px; padding: 5px; }

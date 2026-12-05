@@ -65,11 +65,20 @@ it('places title and body adjustments beside their matching text inputs', () => 
 
 it('opens the matching text settings from a focused canvas block', () => {
   render(<App />)
+  const title = screen.getByLabelText('编辑标题').closest('details')
+  const body = screen.getByLabelText('编辑正文').closest('details')
+  expect(title).toHaveAttribute('open')
+  expect(body).not.toHaveAttribute('open')
   fireEvent.keyDown(screen.getByTestId('preview-body'), { key: 'Enter' })
   expect(screen.getByRole('region', { name: '正文' })).toHaveFocus()
+  expect(body).toHaveAttribute('open')
+  expect(title).not.toHaveAttribute('open')
   fireEvent.keyDown(screen.getByTestId('preview-title'), { key: ' ' })
   expect(screen.getByRole('region', { name: '标题' })).toHaveFocus()
   expect(screen.getByRole('button', { name: '撤销' })).toBeDisabled()
+  fireEvent.click(screen.getByLabelText('编辑署名'))
+  expect(screen.getByLabelText('编辑署名').closest('details')).toHaveAttribute('open')
+  expect(title).not.toHaveAttribute('open')
 })
 
 it('samples current title copy without applying a font until a sample is selected', async () => {

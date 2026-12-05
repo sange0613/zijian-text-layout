@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { FontPicker } from './FontPicker'
 import { createTextLayoutPatch } from '../data/textLayoutPresets'
 import type { BackgroundImageValue, EditorState, SavedLayoutRecord } from '../types'
@@ -13,7 +14,25 @@ import { TextStyleControls } from './TextStyleControls'
 import { TextLayoutPresets } from './TextLayoutPresets'
 import { SavedLayoutRecords } from './SavedLayoutRecords'
 
+export type TextSection = 'title' | 'body' | 'signature' | 'custom'
+
+function TextAccordion({ label, preview, open, onOpen, children }: {
+  label: string; preview: string; open: boolean; onOpen: () => void; children: ReactNode
+}) {
+  return (
+    <details className="text-accordion" open={open}>
+      <summary aria-label={`编辑${label}`} onClick={(event) => { event.preventDefault(); onOpen() }}>
+        <strong>{label}</strong>
+        {!open ? <span title={preview}>{preview}</span> : null}
+      </summary>
+      <div className="text-accordion-content">{children}</div>
+    </details>
+  )
+}
+
 type EditorPanelProps = {
+  activeTextSection: TextSection
+  onOpenTextSection: (section: TextSection) => void
   state: EditorState
   backgroundImage: BackgroundImageValue | null
   savedRecords: SavedLayoutRecord[]
@@ -40,6 +59,8 @@ type EditorPanelProps = {
 }
 
 export function EditorPanel({
+  activeTextSection,
+  onOpenTextSection,
   state,
   backgroundImage,
   savedRecords,
@@ -71,12 +92,9 @@ export function EditorPanel({
         <section
           id="text-settings-title" tabIndex={-1}
           className="settings-section text-edit-section text-edit-section--title"
-          aria-labelledby="title-editor-heading"
+          aria-label="标题"
         >
-          <div className="edit-section-heading">
-            <h3 id="title-editor-heading">标题</h3>
-            <span>主视觉文字</span>
-          </div>
+          <TextAccordion label="标题" preview={state.title.trim() || '未填写'} open={activeTextSection === 'title'} onOpen={() => onOpenTextSection('title')}>
           <label className="field-control">
             <span className="visually-hidden">标题内容</span>
             <textarea
@@ -95,16 +113,14 @@ export function EditorPanel({
             onChange={(titleStyle) => onChange({ titleStyle })}
             onPositionChange={(titlePosition) => onChange({ titlePosition })}
           />
+          </TextAccordion>
         </section>
         <section
           id="text-settings-body" tabIndex={-1}
           className="settings-section text-edit-section text-edit-section--body"
-          aria-labelledby="body-editor-heading"
+          aria-label="正文"
         >
-          <div className="edit-section-heading">
-            <h3 id="body-editor-heading">正文</h3>
-            <span>内容与说明</span>
-          </div>
+          <TextAccordion label="正文" preview={state.body.trim() || '未填写'} open={activeTextSection === 'body'} onOpen={() => onOpenTextSection('body')}>
           <label className="field-control">
             <span className="visually-hidden">正文内容</span>
             <textarea
@@ -124,9 +140,10 @@ export function EditorPanel({
             onChange={(bodyStyle) => onChange({ bodyStyle })}
             onPositionChange={(bodyPosition) => onChange({ bodyPosition })}
           />
+          </TextAccordion>
         </section>
-        <fieldset className="settings-section signature-section" id="text-settings-signature" tabIndex={-1}>
-          <legend>署名</legend>
+        <section className="settings-section signature-section" id="text-settings-signature" tabIndex={-1} aria-label="署名">
+          <TextAccordion label="署名" preview={state.signature.trim() || '未填写'} open={activeTextSection === 'signature'} onOpen={() => onOpenTextSection('signature')}>
           <div className="signature-row">
             <label className="field-control signature-field">
               <span>署名文字</span>
@@ -161,7 +178,10 @@ export function EditorPanel({
             <SignaturePositionPicker value={state.signaturePosition}
               onChange={(signaturePosition) => onChange({ signaturePosition, signatureOffset: null })} />
           </details>
-        </fieldset>
+          </TextAccordion>
+        </section>
+        <section className="settings-section" id="text-settings-custom" tabIndex={-1} aria-label="自定义文字">
+        <TextAccordion label="自定义文字" preview={`${state.customTextBlocks.length} 个文字块`} open={activeTextSection === 'custom'} onOpen={() => onOpenTextSection('custom')}>
         <CustomTextBlockControls
           blocks={state.customTextBlocks}
           selectedId={selectedCustomTextId}
@@ -170,6 +190,8 @@ export function EditorPanel({
           onUpdate={onUpdateCustomText}
           onRemove={onRemoveCustomText}
         />
+        </TextAccordion>
+        </section>
       </aside>
 
       <aside className="editor-panel editor-panel--style" aria-label="排版与画布" id="canvas-settings">

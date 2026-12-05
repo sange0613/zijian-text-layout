@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { EditorPanel } from './components/EditorPanel'
+import { EditorPanel, type TextSection } from './components/EditorPanel'
 import { ExportButton } from './components/ExportButton'
 import { PreviewCanvas } from './components/PreviewCanvas'
 import { CoverTools } from './components/CoverTools'
@@ -26,6 +26,7 @@ export default function App() {
   const [justSaved, setJustSaved] = useState(false)
   const [coverTool, setCoverTool] = useState<'feed' | 'batch' | null>(null)
   const [selectedCustomTextId, setSelectedCustomTextId] = useState<string | null>(null)
+  const [activeTextSection, setActiveTextSection] = useState<TextSection>('title')
   const previewRef = useRef<HTMLDivElement>(null)
   const hasCustomText = state.customTextBlocks.some((block) => block.text.trim())
   const isEmpty =
@@ -95,10 +96,11 @@ export default function App() {
   }
 
   const selectText = (target: DragTarget) => {
+    setActiveTextSection(target.type)
     if (target.type === 'custom') setSelectedCustomTextId(target.id)
     const settings = document.getElementById(`text-settings-${target.type}`)
     settings?.focus({ preventScroll: true })
-    settings?.scrollIntoView?.({ block: 'start', inline: 'nearest' })
+    if (settings) requestAnimationFrame(() => settings.scrollIntoView?.({ block: 'start', inline: 'nearest' }))
   }
 
   return (
@@ -135,11 +137,13 @@ export default function App() {
       </header>
       <main className="workspace">
         <nav className="workspace-shortcuts" aria-label="工作区快捷定位">
-          <a href="#text-settings-title">编辑文字</a>
+          <a href="#text-settings-title" onClick={() => setActiveTextSection('title')}>编辑文字</a>
           <a href="#canvas-preview">预览</a>
           <a href="#canvas-settings">画布设置</a>
         </nav>
         <EditorPanel
+          activeTextSection={activeTextSection}
+          onOpenTextSection={setActiveTextSection}
           state={state}
           backgroundImage={backgroundImage}
           savedRecords={records}
