@@ -72,6 +72,21 @@ it('opens the matching text settings from a focused canvas block', () => {
   expect(screen.getByRole('button', { name: '撤销' })).toBeDisabled()
 })
 
+it('samples current title copy without applying a font until a sample is selected', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  fireEvent.change(screen.getByLabelText('标题内容'), { target: { value: '山间咖啡' } })
+  const picker = screen.getByLabelText('标题字体')
+  expect(picker.querySelector('optgroup')).toHaveAttribute('label', '常用字体')
+  expect(screen.getByLabelText('标题更多设置').closest('details')).not.toHaveAttribute('open')
+  await user.click(screen.getByLabelText('标题字体试样'))
+  const option = await screen.findByRole('button', { name: '思源黑体 山间咖啡' })
+  expect(picker).toHaveValue('smiley')
+  await user.click(option)
+  expect(picker).toHaveValue('source-sans')
+  expect(screen.getByLabelText('标题内容')).toHaveValue('山间咖啡')
+})
+
 it('groups canvas background controls with global layout settings', () => {
   render(<App />)
 

@@ -1,4 +1,4 @@
-import { FONT_PRESETS } from '../data/presets'
+import { FontPicker } from './FontPicker'
 import { MAX_CUSTOM_TEXT_BLOCKS } from '../state/customTextBlocks'
 import type { CustomTextBlock } from '../types'
 import { ColorField } from './ColorField'
@@ -90,21 +90,22 @@ export function CustomTextBlockControls({
               onChange={(event) => onUpdate(selected.id, { text: event.target.value })}
             />
           </label>
-          <div className="control-row control-row--font">
-            <label className="field-control">
-              <span>字体</span>
-              <select
-                aria-label="自定义文字字体"
-                value={selected.fontId}
-                onChange={(event) => onUpdate(selected.id, { fontId: event.target.value })}
-              >
-                {FONT_PRESETS.map((font) => (
-                  <option key={font.id} value={font.id}>
-                    {font.label} · {font.usage}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <FontPicker label="自定义文字字体" value={selected.fontId} text={selected.text}
+            onChange={(fontId) => onUpdate(selected.id, { fontId })} />
+          <FontSizeSlider
+            label="自定义文字字号"
+            value={selected.fontSize}
+            min={12}
+            max={2000}
+            onChange={(fontSize) => onUpdate(selected.id, { fontSize })}
+          />
+          <ColorField
+            label="自定义文字颜色"
+            value={selected.color}
+            onChange={(color) => onUpdate(selected.id, { color })}
+          />
+          <details className="advanced-text-settings">
+            <summary aria-label="自定义文字更多设置">更多设置</summary>
             <label className="field-control">
               <span>粗细</span>
               <select
@@ -120,19 +121,6 @@ export function CustomTextBlockControls({
                 <option value="800">特粗</option>
               </select>
             </label>
-          </div>
-          <FontSizeSlider
-            label="自定义文字字号"
-            value={selected.fontSize}
-            min={12}
-            max={2000}
-            onChange={(fontSize) => onUpdate(selected.id, { fontSize })}
-          />
-          <ColorField
-            label="自定义文字颜色"
-            value={selected.color}
-            onChange={(color) => onUpdate(selected.id, { color })}
-          />
           <div className="custom-text-position-grid">
             <div className="position-group-heading">
               <span className="position-group-title">位置</span>
@@ -172,6 +160,7 @@ export function CustomTextBlockControls({
               }
             />
           </div>
+          </details>
           <button
             type="button"
             className="custom-text-remove-button"

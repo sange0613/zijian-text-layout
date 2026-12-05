@@ -1,4 +1,4 @@
-import { FONT_PRESETS } from '../data/presets'
+import { FontPicker } from './FontPicker'
 import { createTextLayoutPatch } from '../data/textLayoutPresets'
 import type { BackgroundImageValue, EditorState, SavedLayoutRecord } from '../types'
 import { BackgroundImageField } from './BackgroundImageField'
@@ -88,6 +88,7 @@ export function EditorPanel({
           </label>
           <TextStyleControls
             name="标题"
+            text={state.title}
             value={state.titleStyle}
             position={state.titlePosition}
             embedded
@@ -116,6 +117,7 @@ export function EditorPanel({
           </label>
           <TextStyleControls
             name="正文"
+            text={state.body}
             value={state.bodyStyle}
             position={state.bodyPosition}
             embedded
@@ -137,24 +139,8 @@ export function EditorPanel({
                 onChange={(event) => onChange({ signature: event.target.value })}
               />
             </label>
-            <label className="field-control signature-font-field">
-              <span>字体</span>
-              <select
-                aria-label="署名字体"
-                value={state.signatureFontId}
-                onChange={(event) => onChange({ signatureFontId: event.target.value })}
-              >
-                {FONT_PRESETS.map((font) => (
-                  <option key={font.id} value={font.id}>
-                    {font.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <SignaturePositionPicker
-              value={state.signaturePosition}
-              onChange={(signaturePosition) => onChange({ signaturePosition, signatureOffset: null })}
-            />
+            <FontPicker label="署名字体" value={state.signatureFontId} text={state.signature}
+              onChange={(signatureFontId) => onChange({ signatureFontId })} />
           </div>
           <div className="signature-size-control">
             <FontSizeSlider
@@ -170,6 +156,11 @@ export function EditorPanel({
             value={state.signatureColor}
             onChange={(signatureColor) => onChange({ signatureColor })}
           />
+          <details className="advanced-text-settings">
+            <summary aria-label="署名更多设置">更多设置</summary>
+            <SignaturePositionPicker value={state.signaturePosition}
+              onChange={(signaturePosition) => onChange({ signaturePosition, signatureOffset: null })} />
+          </details>
         </fieldset>
         <CustomTextBlockControls
           blocks={state.customTextBlocks}

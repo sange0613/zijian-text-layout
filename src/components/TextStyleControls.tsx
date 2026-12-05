@@ -1,4 +1,4 @@
-import { FONT_PRESETS } from '../data/presets'
+import { FontPicker } from './FontPicker'
 import type { TextBlockPosition, TextStyle } from '../types'
 import { ColorField } from './ColorField'
 import { FontSizeSlider } from './FontSizeSlider'
@@ -10,6 +10,7 @@ type TextStyleControlsProps = {
   position: TextBlockPosition
   onPositionChange: (value: TextBlockPosition) => void
   embedded?: boolean
+  text?: string
 }
 
 function PositionSlider({
@@ -45,26 +46,23 @@ export function TextStyleControls({
   position,
   onPositionChange,
   embedded = false,
+  text = '',
 }: TextStyleControlsProps) {
   const update = (patch: Partial<TextStyle>) => onChange({ ...value, ...patch })
 
   const controls = (
     <>
-      <div className="control-row control-row--font">
-        <label className="field-control">
-          <span>{name}字体</span>
-          <select
-            aria-label={`${name}字体`}
-            value={value.fontId}
-            onChange={(event) => update({ fontId: event.target.value })}
-          >
-            {FONT_PRESETS.map((font) => (
-              <option key={font.id} value={font.id}>
-                {font.label} · {font.usage}
-              </option>
-            ))}
-          </select>
-        </label>
+      <FontPicker label={`${name}字体`} value={value.fontId} text={text} onChange={(fontId) => update({ fontId })} />
+      <FontSizeSlider
+        label={`${name}字号`}
+        value={value.fontSize}
+        min={name === '标题' ? 24 : 12}
+        max={2000}
+        onChange={(fontSize) => update({ fontSize })}
+      />
+      <ColorField label={`${name}颜色`} value={value.color} onChange={(color) => update({ color })} />
+      <details className="advanced-text-settings">
+        <summary aria-label={`${name}更多设置`}>更多设置</summary>
         <label className="field-control">
           <span>{name}粗细</span>
           <select
@@ -78,15 +76,6 @@ export function TextStyleControls({
             <option value="800">特粗</option>
           </select>
         </label>
-      </div>
-      <FontSizeSlider
-        label={`${name}字号`}
-        value={value.fontSize}
-        min={name === '标题' ? 24 : 12}
-        max={2000}
-        onChange={(fontSize) => update({ fontSize })}
-      />
-      <ColorField label={`${name}颜色`} value={value.color} onChange={(color) => update({ color })} />
       {value.widthPercent !== undefined ? (
         <div className="text-composition-controls">
           <div className="text-alignment-buttons" role="group" aria-label={`${name}对齐方式`}>
@@ -128,6 +117,7 @@ export function TextStyleControls({
           onChange={(y) => onPositionChange({ ...position, y })}
         />
       </div>
+      </details>
     </>
   )
 

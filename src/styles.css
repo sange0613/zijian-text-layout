@@ -70,6 +70,15 @@ button { color: inherit; }
 
 .topbar h1 span { color: #777; font-weight: 500; }
 
+.font-picker { min-width: 0; }
+.font-samples, .advanced-text-settings { margin-top: 6px; }
+.font-samples summary, .advanced-text-settings summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 5px 0; }
+.font-sample-list { max-height: 230px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--control-border); border-radius: 8px; padding: 5px; }
+.font-sample-list p { font-size: 11px; color: var(--muted); margin: 5px; }
+.font-sample-list button { width: 100%; text-align: left; display: grid; gap: 3px; padding: 5px; border: 0; border-radius: 5px; background: transparent; cursor: pointer; color: inherit; }
+.font-sample-list button[aria-pressed='true'] { background: var(--accent-soft); }
+.font-sample-list span { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .settings-section[id^='text-settings-'] { scroll-margin-top: 10px; }
 .settings-section[id^='text-settings-']:focus { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
 @media (max-width: 820px) {
