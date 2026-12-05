@@ -48,6 +48,7 @@ export function TextLayoutPresets({ value, onChange }: TextLayoutPresetsProps) {
         <button type="button" aria-pressed={tab === 'text'} onClick={() => setTab('text')}>纯文字排版</button>
       </div>
       <p className="layout-preset-hint">{tab === 'photo' ? '先选构图，再上传照片。标题建议 1–2 行，正文 3–4 行。' : '一键套用字号、字体和布局，不改你的文案。'}</p>
+      <div className="layout-options-scroll" tabIndex={0} role="group" aria-label="排版模板列表">
       {groups.map((group) => (
         <div key={group.label}>
           {group.label ? <p className="layout-preset-group-label">{group.label}</p> : null}
@@ -69,6 +70,7 @@ export function TextLayoutPresets({ value, onChange }: TextLayoutPresetsProps) {
           </div>
         </div>
       ))}
+      </div>
     </fieldset>
   )
 }

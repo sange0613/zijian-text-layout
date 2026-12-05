@@ -132,7 +132,7 @@ export const PreviewCanvas = forwardRef<HTMLDivElement, PreviewCanvasProps>(func
   }
 
   return (
-    <section className={compact ? 'preview-stage preview-stage--compact' : 'preview-stage'} aria-label={compact ? '封面缩略预览' : '排版预览'} ref={stageRef}>
+    <section id={compact ? undefined : 'canvas-preview'} className={compact ? 'preview-stage preview-stage--compact' : 'preview-stage'} aria-label={compact ? '封面缩略预览' : '排版预览'} ref={stageRef}>
       {!compact && photo && !backgroundImage ? <div className="preview-template-hint">上传背景图，即可套用当前构图</div> : null}
       {overflowLabels.length ? (
         <div className="preview-overflow-warning">

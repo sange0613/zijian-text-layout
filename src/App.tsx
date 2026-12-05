@@ -134,6 +134,11 @@ export default function App() {
         </div>
       </header>
       <main className="workspace">
+        <nav className="workspace-shortcuts" aria-label="工作区快捷定位">
+          <a href="#text-settings-title">编辑文字</a>
+          <a href="#canvas-preview">预览</a>
+          <a href="#canvas-settings">画布设置</a>
+        </nav>
         <EditorPanel
           state={state}
           backgroundImage={backgroundImage}

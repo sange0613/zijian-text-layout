@@ -172,7 +172,7 @@ export function EditorPanel({
         />
       </aside>
 
-      <aside className="editor-panel editor-panel--style" aria-label="排版与画布">
+      <aside className="editor-panel editor-panel--style" aria-label="排版与画布" id="canvas-settings">
         <div className="panel-intro">
           <h2>排版与画布</h2>
           <p>调整整张图片的布局、尺寸和背景</p>
@@ -218,10 +218,6 @@ export function EditorPanel({
             onChange={(backgroundColor) => onChange({ backgroundColor })}
           />
         </section>
-        <TextLayoutPresets
-          value={state.textLayoutId}
-          onChange={(textLayoutId) => onChange(createTextLayoutPatch(textLayoutId, state))}
-        />
         <SizePresets
           value={state.sizeId}
           customWidth={state.customWidth}
@@ -230,6 +226,10 @@ export function EditorPanel({
           onCustomSizeChange={(customWidth, customHeight) =>
             onChange({ sizeId: 'custom', customWidth, customHeight })
           }
+        />
+        <TextLayoutPresets
+          value={state.textLayoutId}
+          onChange={(textLayoutId) => onChange(createTextLayoutPatch(textLayoutId, state))}
         />
         <SavedLayoutRecords
           records={savedRecords}
